@@ -18,12 +18,46 @@ import {
   withContentSettings,
 } from "../VortexScans/implementations/shared/content";
 import * as cheerio from "cheerio";
+import { parseHome } from "../VortexScans/implementations/discover-section/home";
 import { TestSuite, registerNativeContracts, rejects, type NativeExtension } from "./suite";
+function assertEmptyMonthlyFallback() {
+  const cover = "https://storage.vortexscans.org/upload/series/featured/test.png";
+  const card = (id: number, slug: string) => ({ id, slug, postTitle: slug, featuredImage: cover });
+  const first = card(121, "fixture-first");
+  const second = card(245, "fixture-second");
+  const ambiguous = card(518, "fixture-ambiguous");
+  const wrongCover = card(872, "fixture-wrong-cover");
+  const rank = (id: number, slug: string) => ({ id, slug, title: slug, coverImage: cover });
+  const page = (monthlyPosts: unknown[]) =>
+    `<script>$_TSR.router=($R=>$R[0]=${JSON.stringify({
+      combinedSliderPosts: [first, ambiguous, wrongCover],
+      latestMangaPosts: [second, card(519, ambiguous.slug)],
+      todayPosts: { data: { posts: [first] } },
+      monthlyPosts,
+      hasPinnedSeriesSection: false,
+      latestReleaseFilters: ["latest", "new"],
+      perPage: 36,
+      transformedTopSeries: [
+        rank(1, "fixture-unmatched"),
+        { ...rank(2, second.slug), tags: [{ name: "Gore" }] },
+        rank(3, ambiguous.slug),
+        rank(4, first.slug),
+        { ...rank(5, wrongCover.slug), coverImage: cover + "?different" },
+      ],
+    })})([])</script>`;
+  const home = parseHome(page([]));
+  expect(home.popular.map((post) => post.id)).to.deep.equal([245, 121]);
+  expect(home.latest[0]?.homeRatingNames).to.include("Gore");
+  expect(home.featured.map((post) => post.id)).to.deep.equal([121, 518, 872]);
+  expect(() => parseHome(page([first]))).to.throw("monthly homepage identity changed");
+}
+
 export async function runTests(logger: TestLogger) {
   const source = VortexScans as typeof VortexScans & VortexScansImplementation;
   const suite = new TestSuite("VortexScans native contracts", logger);
   const probe = registerNativeContracts(suite, source as unknown as NativeExtension, sourceInfo, {
     discoverySectionId(sections, probe) {
+      assertEmptyMonthlyFallback();
       const home = cheerio.load(
         probe.text(({ request }) => request.url === DOMAIN || request.url === `${DOMAIN}/`),
       );
