@@ -114,23 +114,39 @@ export function parseHome(html: string): HomeSnapshot {
       ))
   )
     throw new Error("VortexScans pinned homepage identity changed.");
-  const monthlyBySlug = new Map(monthly.map((post) => [post.slug, post]));
-  // Rank IDs are positions, not canonical post IDs. The site renders first9 monthly.
-  const popular = ranking.slice(0, 9).map((rank): HomePost => {
-    const post = monthlyBySlug.get(rank.slug);
-    if (post)
-      observeContent(
-        buildMangaId(post.id, post.slug),
-        (rank.tags ?? []).flatMap((tag) => (typeof tag.name === "string" ? [tag.name] : [])),
-      );
-    if (!post || post.postTitle !== rank.title || post.featuredImage !== rank.coverImage)
-      throw new Error("VortexScans monthly homepage identity changed.");
-    return {
-      ...post,
-      homeRatingNames: (rank.tags ?? []).flatMap((tag) =>
-        typeof tag.name === "string" ? [tag.name] : [],
-      ),
-    };
+  // Rank IDs are positions, not post IDs. If the upstream omits monthly
+  // records, reuse only unambiguous canonical cards in this response.
+  const canonical = new Map<string, HomePost[]>();
+  for (const post of monthly.length ? monthly : [...featured, ...latest, ...today, ...pinned]) {
+    if (!monthly.length && (typeof post.slug !== "string" || /[\\/]/.test(post.slug))) continue;
+    const matches = canonical.get(post.slug) ?? [];
+    matches.push(post);
+    canonical.set(post.slug, matches);
+  }
+  const seen = new Set<string>();
+  const popular = ranking.slice(0, 9).flatMap((rank): HomePost[] => {
+    const matches = canonical.get(rank.slug) ?? [];
+    const post = matches[0];
+    const homeRatingNames = (rank.tags ?? []).flatMap((tag) =>
+      typeof tag.name === "string" ? [tag.name] : [],
+    );
+    if (monthly.length && post) observeContent(buildMangaId(post.id, post.slug), homeRatingNames);
+    if (
+      !post ||
+      seen.has(rank.slug) ||
+      matches.some(
+        (match) =>
+          match.id !== post.id ||
+          match.postTitle !== rank.title ||
+          match.featuredImage !== rank.coverImage,
+      )
+    ) {
+      if (monthly.length) throw new Error("VortexScans monthly homepage identity changed.");
+      return [];
+    }
+    seen.add(rank.slug);
+    if (!monthly.length) observeContent(buildMangaId(post.id, post.slug), homeRatingNames);
+    return [{ ...post, homeRatingNames }];
   });
   // Positive names are display evidence only, never fabricated taxonomy IDs or
   // a classification/visibility policy. Keep warnings across same-response copies.
