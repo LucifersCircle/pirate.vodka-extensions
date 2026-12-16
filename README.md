@@ -20,91 +20,91 @@ workflow run list for PR-specific results.
 
 <!-- LIVE_TEST_STATUS:START -->
 
-Last checked: **2026-12-16 03:44:53 UTC** · [Run](https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/49712409116)
+Last checked: **2026-12-16 14:55:08 UTC** · [Run](https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/49825476179)
 Live scope: all; 8/8 sources selected; 8 complete reports. Non-PR events run the full live suite
-Selected tests: 28/63 passed; 35 failed; 0 Cloudflared; 0 blocked. Cloudflared and blocked tests are not verified passes.
-Started: 2026-12-16 03:43:51 UTC
-Tested commit: `1b3e195`
+Selected tests: 27/63 passed; 36 failed; 0 Cloudflared; 0 blocked. Cloudflared and blocked tests are not verified passes.
+Started: 2026-12-16 14:54:19 UTC
+Tested commit: `63708e2`
 
 | Extension   | Result  | Passed | Failed | Cloudflared | Blocked | Duration |
 | ----------- | ------- | -----: | -----: | ----------: | ------: | -------: |
-| Hijala      | ❌ Fail |    1/8 |      7 |           0 |       0 |    1.23s |
-| Kagane      | ❌ Fail |    2/8 |      6 |           0 |       0 |    0.46s |
-| MangaStash  | ❌ Fail |    4/8 |      4 |           0 |       0 |    3.14s |
-| MangaSushi  | ✅ Pass |    8/8 |      0 |           0 |       0 |    7.73s |
-| ManhwaNex   | ❌ Fail |    1/8 |      7 |           0 |       0 |    1.41s |
-| Marumaru    | ❌ Fail |    1/7 |      6 |           0 |       0 |    1.71s |
-| Noveli      | ✅ Pass |    8/8 |      0 |           0 |       0 |    9.30s |
-| VortexScans | ❌ Fail |    3/8 |      5 |           0 |       0 |   14.65s |
+| Hijala      | ❌ Fail |    1/8 |      7 |           0 |       0 |    2.43s |
+| Kagane      | ❌ Fail |    2/8 |      6 |           0 |       0 |    2.27s |
+| MangaStash  | ❌ Fail |    4/8 |      4 |           0 |       0 |    4.06s |
+| MangaSushi  | ✅ Pass |    8/8 |      0 |           0 |       0 |   14.16s |
+| ManhwaNex   | ❌ Fail |    1/8 |      7 |           0 |       0 |    2.79s |
+| Marumaru    | ❌ Fail |    1/7 |      6 |           0 |       0 |    2.15s |
+| Noveli      | ✅ Pass |    8/8 |      0 |           0 |       0 |   14.34s |
+| VortexScans | ❌ Fail |    2/8 |      6 |           0 |       0 |   10.13s |
 
 <details>
 <summary>Test output</summary>
 
-| Extension   | Test                                                               | Result  | Duration | Failure                                                                                    |
-| ----------- | ------------------------------------------------------------------ | ------- | -------: | ------------------------------------------------------------------------------------------ |
-| Hijala      | 01 initialise and advertised native methods                        | ✅ Pass |    0.14s | —                                                                                          |
-| Hijala      | 02 discover schema and one content section                         | ❌ Fail |    0.65s | Error: Hijala request failed (503): https://en-hijala.com/                                 |
-| Hijala      | 03 search schema, exact title identity and one continuation        | ❌ Fail |    0.26s | Error: Hijala request failed (503): https://en-hijala.com/series/                          |
-| Hijala      | 04 native details identity, schema and complete cover bytes        | ❌ Fail |    0.00s | AssertionError: search prerequisite: expected undefined to not equal undefined             |
-| Hijala      | 05 complete native chapter inventory, references and order         | ❌ Fail |    0.00s | AssertionError: details prerequisite: expected undefined to not equal undefined            |
-| Hijala      | 06 native reader identity and real first/last images or novel text | ❌ Fail |    0.00s | AssertionError: complete inventory prerequisite: expected undefined to not equal undefined |
-| Hijala      | 07 advertised forms, sorts and one representative filter roundtrip | ❌ Fail |    0.19s | Error: Hijala request failed (503): https://en-hijala.com/series/                          |
-| Hijala      | 08 fail-closed ownership/policy guard and request budget           | ❌ Fail |    0.00s | AssertionError: expected undefined to not equal undefined                                  |
-| Kagane      | 01 initialise and advertised native methods                        | ✅ Pass |    0.12s | —                                                                                          |
-| Kagane      | 02 discover schema and one content section                         | ❌ Fail |    0.22s | Error: Cloudflare bypass is required                                                       |
-| Kagane      | 03 search schema, exact title identity and one continuation        | ❌ Fail |    0.06s | Error: Cloudflare bypass is required                                                       |
-| Kagane      | 04 native details identity, schema and complete cover bytes        | ❌ Fail |    0.00s | AssertionError: search prerequisite: expected undefined to not equal undefined             |
-| Kagane      | 05 complete native chapter inventory, references and order         | ❌ Fail |    0.00s | AssertionError: details prerequisite: expected undefined to not equal undefined            |
-| Kagane      | 06 native reader identity and real first/last images or novel text | ❌ Fail |    0.00s | AssertionError: complete inventory prerequisite: expected undefined to not equal undefined |
-| Kagane      | 07 advertised forms, sorts and one representative filter roundtrip | ❌ Fail |    0.06s | Error: Cloudflare bypass is required                                                       |
-| Kagane      | 08 fail-closed ownership/policy guard and request budget           | ✅ Pass |    0.00s | —                                                                                          |
-| MangaStash  | 01 initialise and advertised native methods                        | ✅ Pass |    0.10s | —                                                                                          |
-| MangaStash  | 02 discover schema and one content section                         | ✅ Pass |    0.89s | —                                                                                          |
-| MangaStash  | 03 search schema, exact title identity and one continuation        | ✅ Pass |    0.74s | —                                                                                          |
-| MangaStash  | 04 native details identity, schema and complete cover bytes        | ❌ Fail |    0.67s | Error: MangaStash chapter inventory is incomplete or repeated.                             |
-| MangaStash  | 05 complete native chapter inventory, references and order         | ❌ Fail |    0.00s | AssertionError: details prerequisite: expected undefined to not equal undefined            |
-| MangaStash  | 06 native reader identity and real first/last images or novel text | ❌ Fail |    0.00s | AssertionError: complete inventory prerequisite: expected undefined to not equal undefined |
-| MangaStash  | 07 advertised forms, sorts and one representative filter roundtrip | ✅ Pass |    0.73s | —                                                                                          |
-| MangaStash  | 08 fail-closed ownership/policy guard and request budget           | ❌ Fail |    0.00s | AssertionError: expected undefined to not equal undefined                                  |
-| MangaSushi  | 01 initialise and advertised native methods                        | ✅ Pass |    0.08s | —                                                                                          |
-| MangaSushi  | 02 discover schema and one content section                         | ✅ Pass |    2.27s | —                                                                                          |
-| MangaSushi  | 03 search schema, exact title identity and one continuation        | ✅ Pass |    1.70s | —                                                                                          |
-| MangaSushi  | 04 native details identity, schema and complete cover bytes        | ✅ Pass |    0.51s | —                                                                                          |
-| MangaSushi  | 05 complete native chapter inventory, references and order         | ✅ Pass |    0.80s | —                                                                                          |
-| MangaSushi  | 06 native reader identity and real first/last images or novel text | ✅ Pass |    0.99s | —                                                                                          |
-| MangaSushi  | 07 advertised forms, sorts and one representative filter roundtrip | ✅ Pass |    1.39s | —                                                                                          |
-| MangaSushi  | 08 fail-closed ownership/policy guard and request budget           | ✅ Pass |    0.01s | —                                                                                          |
-| ManhwaNex   | 01 initialise and advertised native methods                        | ✅ Pass |    0.06s | —                                                                                          |
-| ManhwaNex   | 02 discover schema and one content section                         | ❌ Fail |    0.48s | TypeError: fetch failed                                                                    |
-| ManhwaNex   | 03 search schema, exact title identity and one continuation        | ❌ Fail |    0.42s | TypeError: fetch failed                                                                    |
-| ManhwaNex   | 04 native details identity, schema and complete cover bytes        | ❌ Fail |    0.00s | AssertionError: search prerequisite: expected undefined to not equal undefined             |
-| ManhwaNex   | 05 complete native chapter inventory, references and order         | ❌ Fail |    0.00s | AssertionError: details prerequisite: expected undefined to not equal undefined            |
-| ManhwaNex   | 06 native reader identity and real first/last images or novel text | ❌ Fail |    0.00s | AssertionError: complete inventory prerequisite: expected undefined to not equal undefined |
-| ManhwaNex   | 07 advertised forms, sorts and one representative filter roundtrip | ❌ Fail |    0.46s | TypeError: fetch failed                                                                    |
-| ManhwaNex   | 08 fail-closed ownership/policy guard and request budget           | ❌ Fail |    0.00s | AssertionError: expected undefined to not equal undefined                                  |
-| Marumaru    | 01 initialise and advertised native methods                        | ✅ Pass |    0.04s | —                                                                                          |
-| Marumaru    | 02 discover schema and one content section                         | ❌ Fail |    0.97s | Error: Marumaru response redirected.                                                       |
-| Marumaru    | 03 search schema, exact title identity and one continuation        | ❌ Fail |    0.70s | Error: Marumaru response redirected.                                                       |
-| Marumaru    | 04 native details identity, schema and complete cover bytes        | ❌ Fail |    0.00s | AssertionError: search prerequisite: expected undefined to not equal undefined             |
-| Marumaru    | 05 complete native chapter inventory, references and order         | ❌ Fail |    0.00s | AssertionError: details prerequisite: expected undefined to not equal undefined            |
-| Marumaru    | 06 native reader identity and real first/last images or novel text | ❌ Fail |    0.00s | AssertionError: complete inventory prerequisite: expected undefined to not equal undefined |
-| Marumaru    | 08 fail-closed ownership/policy guard and request budget           | ❌ Fail |    0.00s | AssertionError: expected undefined to not equal undefined                                  |
-| Noveli      | 01 initialise and advertised native methods                        | ✅ Pass |    0.02s | —                                                                                          |
-| Noveli      | 02 discover schema and one content section                         | ✅ Pass |    3.88s | —                                                                                          |
-| Noveli      | 03 search schema, exact title identity and one continuation        | ✅ Pass |    1.99s | —                                                                                          |
-| Noveli      | 04 native details identity, schema and complete cover bytes        | ✅ Pass |    0.46s | —                                                                                          |
-| Noveli      | 05 complete native chapter inventory, references and order         | ✅ Pass |    1.15s | —                                                                                          |
-| Noveli      | 06 native reader identity and real first/last images or novel text | ✅ Pass |    0.42s | —                                                                                          |
-| Noveli      | 07 advertised forms, sorts and one representative filter roundtrip | ✅ Pass |    1.37s | —                                                                                          |
-| Noveli      | 08 fail-closed ownership/policy guard and request budget           | ✅ Pass |    0.02s | —                                                                                          |
-| VortexScans | 01 initialise and advertised native methods                        | ✅ Pass |    0.00s | —                                                                                          |
-| VortexScans | 02 discover schema and one content section                         | ❌ Fail |    7.49s | TypeError: fetch failed                                                                    |
-| VortexScans | 03 search schema, exact title identity and one continuation        | ✅ Pass |    3.05s | —                                                                                          |
-| VortexScans | 04 native details identity, schema and complete cover bytes        | ❌ Fail |    3.64s | Error: Could not fetch manga details for id: 654                                           |
-| VortexScans | 05 complete native chapter inventory, references and order         | ❌ Fail |    0.00s | AssertionError: details prerequisite: expected undefined to not equal undefined            |
-| VortexScans | 06 native reader identity and real first/last images or novel text | ❌ Fail |    0.00s | AssertionError: complete inventory prerequisite: expected undefined to not equal undefined |
-| VortexScans | 07 advertised forms, sorts and one representative filter roundtrip | ✅ Pass |    0.46s | —                                                                                          |
-| VortexScans | 08 fail-closed ownership/policy guard and request budget           | ❌ Fail |    0.00s | AssertionError: expected undefined to not equal undefined                                  |
+| Extension   | Test                                                               | Result  | Duration | Failure                                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------ | ------- | -------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hijala      | 01 initialise and advertised native methods                        | ✅ Pass |    0.20s | —                                                                                                                                                                         |
+| Hijala      | 02 discover schema and one content section                         | ❌ Fail |    1.27s | Error: Hijala request failed (503): https://en-hijala.com/                                                                                                                |
+| Hijala      | 03 search schema, exact title identity and one continuation        | ❌ Fail |    0.80s | Error: Hijala request failed (503): https://en-hijala.com/series/                                                                                                         |
+| Hijala      | 04 native details identity, schema and complete cover bytes        | ❌ Fail |    0.00s | AssertionError: search prerequisite: expected undefined to not equal undefined                                                                                            |
+| Hijala      | 05 complete native chapter inventory, references and order         | ❌ Fail |    0.00s | AssertionError: details prerequisite: expected undefined to not equal undefined                                                                                           |
+| Hijala      | 06 native reader identity and real first/last images or novel text | ❌ Fail |    0.00s | AssertionError: complete inventory prerequisite: expected undefined to not equal undefined                                                                                |
+| Hijala      | 07 advertised forms, sorts and one representative filter roundtrip | ❌ Fail |    0.16s | Error: Hijala request failed (503): https://en-hijala.com/series/                                                                                                         |
+| Hijala      | 08 fail-closed ownership/policy guard and request budget           | ❌ Fail |    0.00s | AssertionError: expected undefined to not equal undefined                                                                                                                 |
+| Kagane      | 01 initialise and advertised native methods                        | ✅ Pass |    0.17s | —                                                                                                                                                                         |
+| Kagane      | 02 discover schema and one content section                         | ❌ Fail |    0.24s | Error: Cloudflare bypass is required                                                                                                                                      |
+| Kagane      | 03 search schema, exact title identity and one continuation        | ❌ Fail |    0.02s | Error: Cloudflare bypass is required                                                                                                                                      |
+| Kagane      | 04 native details identity, schema and complete cover bytes        | ❌ Fail |    0.00s | AssertionError: search prerequisite: expected undefined to not equal undefined                                                                                            |
+| Kagane      | 05 complete native chapter inventory, references and order         | ❌ Fail |    0.00s | AssertionError: details prerequisite: expected undefined to not equal undefined                                                                                           |
+| Kagane      | 06 native reader identity and real first/last images or novel text | ❌ Fail |    0.00s | AssertionError: complete inventory prerequisite: expected undefined to not equal undefined                                                                                |
+| Kagane      | 07 advertised forms, sorts and one representative filter roundtrip | ❌ Fail |    1.83s | Error: Cloudflare bypass is required                                                                                                                                      |
+| Kagane      | 08 fail-closed ownership/policy guard and request budget           | ✅ Pass |    0.01s | —                                                                                                                                                                         |
+| MangaStash  | 01 initialise and advertised native methods                        | ✅ Pass |    0.14s | —                                                                                                                                                                         |
+| MangaStash  | 02 discover schema and one content section                         | ✅ Pass |    1.47s | —                                                                                                                                                                         |
+| MangaStash  | 03 search schema, exact title identity and one continuation        | ✅ Pass |    0.73s | —                                                                                                                                                                         |
+| MangaStash  | 04 native details identity, schema and complete cover bytes        | ❌ Fail |    0.99s | Error: MangaStash chapter inventory is incomplete or repeated.                                                                                                            |
+| MangaStash  | 05 complete native chapter inventory, references and order         | ❌ Fail |    0.00s | AssertionError: details prerequisite: expected undefined to not equal undefined                                                                                           |
+| MangaStash  | 06 native reader identity and real first/last images or novel text | ❌ Fail |    0.00s | AssertionError: complete inventory prerequisite: expected undefined to not equal undefined                                                                                |
+| MangaStash  | 07 advertised forms, sorts and one representative filter roundtrip | ✅ Pass |    0.72s | —                                                                                                                                                                         |
+| MangaStash  | 08 fail-closed ownership/policy guard and request budget           | ❌ Fail |    0.00s | AssertionError: expected undefined to not equal undefined                                                                                                                 |
+| MangaSushi  | 01 initialise and advertised native methods                        | ✅ Pass |    0.11s | —                                                                                                                                                                         |
+| MangaSushi  | 02 discover schema and one content section                         | ✅ Pass |    3.08s | —                                                                                                                                                                         |
+| MangaSushi  | 03 search schema, exact title identity and one continuation        | ✅ Pass |    2.09s | —                                                                                                                                                                         |
+| MangaSushi  | 04 native details identity, schema and complete cover bytes        | ✅ Pass |    0.62s | —                                                                                                                                                                         |
+| MangaSushi  | 05 complete native chapter inventory, references and order         | ✅ Pass |    0.59s | —                                                                                                                                                                         |
+| MangaSushi  | 06 native reader identity and real first/last images or novel text | ✅ Pass |    3.27s | —                                                                                                                                                                         |
+| MangaSushi  | 07 advertised forms, sorts and one representative filter roundtrip | ✅ Pass |    4.40s | —                                                                                                                                                                         |
+| MangaSushi  | 08 fail-closed ownership/policy guard and request budget           | ✅ Pass |    0.00s | —                                                                                                                                                                         |
+| ManhwaNex   | 01 initialise and advertised native methods                        | ✅ Pass |    0.08s | —                                                                                                                                                                         |
+| ManhwaNex   | 02 discover schema and one content section                         | ❌ Fail |    2.05s | TypeError: fetch failed                                                                                                                                                   |
+| ManhwaNex   | 03 search schema, exact title identity and one continuation        | ❌ Fail |    0.38s | Error: ManhwaNex catalog layout changed.                                                                                                                                  |
+| ManhwaNex   | 04 native details identity, schema and complete cover bytes        | ❌ Fail |    0.00s | AssertionError: search prerequisite: expected undefined to not equal undefined                                                                                            |
+| ManhwaNex   | 05 complete native chapter inventory, references and order         | ❌ Fail |    0.00s | AssertionError: details prerequisite: expected undefined to not equal undefined                                                                                           |
+| ManhwaNex   | 06 native reader identity and real first/last images or novel text | ❌ Fail |    0.00s | AssertionError: complete inventory prerequisite: expected undefined to not equal undefined                                                                                |
+| ManhwaNex   | 07 advertised forms, sorts and one representative filter roundtrip | ❌ Fail |    0.27s | Error: ManhwaNex genre filters are unavailable.                                                                                                                           |
+| ManhwaNex   | 08 fail-closed ownership/policy guard and request budget           | ❌ Fail |    0.00s | AssertionError: expected undefined to not equal undefined                                                                                                                 |
+| Marumaru    | 01 initialise and advertised native methods                        | ✅ Pass |    0.06s | —                                                                                                                                                                         |
+| Marumaru    | 02 discover schema and one content section                         | ❌ Fail |    0.26s | Error: Marumaru response redirected.                                                                                                                                      |
+| Marumaru    | 03 search schema, exact title identity and one continuation        | ❌ Fail |    1.83s | Error: Marumaru response redirected.                                                                                                                                      |
+| Marumaru    | 04 native details identity, schema and complete cover bytes        | ❌ Fail |    0.00s | AssertionError: search prerequisite: expected undefined to not equal undefined                                                                                            |
+| Marumaru    | 05 complete native chapter inventory, references and order         | ❌ Fail |    0.00s | AssertionError: details prerequisite: expected undefined to not equal undefined                                                                                           |
+| Marumaru    | 06 native reader identity and real first/last images or novel text | ❌ Fail |    0.00s | AssertionError: complete inventory prerequisite: expected undefined to not equal undefined                                                                                |
+| Marumaru    | 08 fail-closed ownership/policy guard and request budget           | ❌ Fail |    0.00s | AssertionError: expected undefined to not equal undefined                                                                                                                 |
+| Noveli      | 01 initialise and advertised native methods                        | ✅ Pass |    0.03s | —                                                                                                                                                                         |
+| Noveli      | 02 discover schema and one content section                         | ✅ Pass |    7.30s | —                                                                                                                                                                         |
+| Noveli      | 03 search schema, exact title identity and one continuation        | ✅ Pass |    2.65s | —                                                                                                                                                                         |
+| Noveli      | 04 native details identity, schema and complete cover bytes        | ✅ Pass |    1.23s | —                                                                                                                                                                         |
+| Noveli      | 05 complete native chapter inventory, references and order         | ✅ Pass |    1.37s | —                                                                                                                                                                         |
+| Noveli      | 06 native reader identity and real first/last images or novel text | ✅ Pass |    0.49s | —                                                                                                                                                                         |
+| Noveli      | 07 advertised forms, sorts and one representative filter roundtrip | ✅ Pass |    1.25s | —                                                                                                                                                                         |
+| Noveli      | 08 fail-closed ownership/policy guard and request budget           | ✅ Pass |    0.02s | —                                                                                                                                                                         |
+| VortexScans | 01 initialise and advertised native methods                        | ✅ Pass |    0.01s | —                                                                                                                                                                         |
+| VortexScans | 02 discover schema and one content section                         | ✅ Pass |    8.71s | —                                                                                                                                                                         |
+| VortexScans | 03 search schema, exact title identity and one continuation        | ❌ Fail |    1.40s | Error: FlareSolverr failed: Error: Error solving the challenge. Cloudflare has blocked this request. Probably your IP is banned for this site, check in your web browser. |
+| VortexScans | 04 native details identity, schema and complete cover bytes        | ❌ Fail |    0.00s | AssertionError: search prerequisite: expected undefined to not equal undefined                                                                                            |
+| VortexScans | 05 complete native chapter inventory, references and order         | ❌ Fail |    0.00s | AssertionError: details prerequisite: expected undefined to not equal undefined                                                                                           |
+| VortexScans | 06 native reader identity and real first/last images or novel text | ❌ Fail |    0.00s | AssertionError: complete inventory prerequisite: expected undefined to not equal undefined                                                                                |
+| VortexScans | 07 advertised forms, sorts and one representative filter roundtrip | ❌ Fail |    0.00s | Error: FlareSolverr failed: Error: Error solving the challenge. Cloudflare has blocked this request. Probably your IP is banned for this site, check in your web browser. |
+| VortexScans | 08 fail-closed ownership/policy guard and request budget           | ❌ Fail |    0.00s | AssertionError: expected undefined to not equal undefined                                                                                                                 |
 
 </details>
 
@@ -113,6 +113,7 @@ Tested commit: `1b3e195`
 
 | Checked (UTC)           | Hijala  | Kagane  | MangaStash | MangaSushi | ManhwaNex | Marumaru | Noveli  | VortexScans | Run                                                                                       |
 | ----------------------- | ------- | ------- | ---------- | ---------- | --------- | -------- | ------- | ----------- | ----------------------------------------------------------------------------------------- |
+| 2026-12-16 14:55:08 UTC | ❌ Fail | ❌ Fail | ❌ Fail    | ✅ Pass    | ❌ Fail   | ❌ Fail  | ✅ Pass | ❌ Fail     | [Run](https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/49825476179) |
 | 2026-12-16 03:44:53 UTC | ❌ Fail | ❌ Fail | ❌ Fail    | ✅ Pass    | ❌ Fail   | ❌ Fail  | ✅ Pass | ❌ Fail     | [Run](https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/49712409116) |
 | 2026-12-15 08:00:30 UTC | ❌ Fail | ❌ Fail | ❌ Fail    | ✅ Pass    | ❌ Fail   | ❌ Fail  | ✅ Pass | ✅ Pass     | [Run](https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/49493010786) |
 | 2026-12-14 10:45:33 UTC | ✅ Pass | ❌ Fail | ❌ Fail    | ✅ Pass    | ❌ Fail   | ❌ Fail  | ✅ Pass | ❌ Fail     | [Run](https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/49268093170) |
@@ -136,7 +137,6 @@ Tested commit: `1b3e195`
 | 2026-12-05 16:38:43 UTC | ✅ Pass | ❌ Fail | ❌ Fail    | ✅ Pass    | ✅ Pass   | ❌ Fail  | ✅ Pass | ✅ Pass     | [Run](https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/47543115431) |
 | 2026-12-05 07:47:47 UTC | ✅ Pass | ❌ Fail | ❌ Fail    | ✅ Pass    | ✅ Pass   | ❌ Fail  | ✅ Pass | ✅ Pass     | [Run](https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/47495742729) |
 | 2026-12-05 00:13:31 UTC | ✅ Pass | ❌ Fail | ❌ Fail    | ✅ Pass    | ✅ Pass   | ❌ Fail  | ✅ Pass | ✅ Pass     | [Run](https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/47452660964) |
-| 2026-12-04 17:27:20 UTC | ✅ Pass | ❌ Fail | ❌ Fail    | ✅ Pass    | ✅ Pass   | ❌ Fail  | ✅ Pass | ✅ Pass     | [Run](https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/47387024757) |
 
 </details>
 
