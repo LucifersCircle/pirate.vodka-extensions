@@ -1,10 +1,11 @@
 import type { SourceManga } from "@paperback/types";
 import { URL } from "@paperback/types";
-import { DOMAIN } from "../shared/models";
+import { DOMAIN_API } from "../shared/models";
+import type { VortexPostResponse } from "../shared/models";
 import { assertMangaAllowed, contentSettings, withContentSettings } from "../shared/content";
 import { parseMangaId } from "../shared/utils";
-import { fetchText } from "../../services/network";
-import { parseMangaDetails, parseMangaPage } from "./parsers";
+import { fetchJSON } from "../../services/network";
+import { parseMangaDetails } from "./parsers";
 
 const checked = new Map<string, { revision: number; expires: number }>();
 export async function ensureMangaAllowed(manga: SourceManga): Promise<void> {
@@ -30,23 +31,13 @@ export class MangaProvider {
     });
   }
   private async fetchMangaDetails(mangaId: string): Promise<SourceManga> {
-    const parsed = parseMangaId(mangaId);
-    const slug = parsed.slug;
+    const { id } = parseMangaId(mangaId);
+    const url = new URL(DOMAIN_API).addPathComponent("post").setQueryItem("postId", id).toString();
+    const { post } = await fetchJSON<VortexPostResponse>({ url, method: "GET" });
 
-    if (!slug) {
-      throw new Error(`Missing slug in mangaId: ${mangaId}`);
+    if (!post || String(post.id) !== id || !post.slug || !post.postTitle) {
+      throw new Error(`VortexScans returned invalid manga details for id: ${id}`);
     }
-
-    try {
-      const url = new URL(DOMAIN).addPathComponent("series").addPathComponent(slug).toString();
-      const post = parseMangaPage(await fetchText({ url, method: "GET" }), parsed);
-      if (post) {
-        return parseMangaDetails(post, mangaId);
-      }
-    } catch {
-      // fall through to the final not-found error
-    }
-
-    throw new Error(`Could not fetch manga details for id: ${parsed.id}`);
+    return parseMangaDetails(post, mangaId);
   }
 }

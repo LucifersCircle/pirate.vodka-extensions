@@ -7,6 +7,10 @@ export interface VortexQueryResponse {
   totalCount?: number;
 }
 
+export interface VortexPostResponse {
+  post?: VortexPost | null;
+}
+
 export interface VortexPost {
   id: number;
   slug: string;
