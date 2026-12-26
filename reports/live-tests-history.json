@@ -1,5 +1,36 @@
 [
   {
+    "checkedAt": "2026-12-26T01:47:59.329Z",
+    "runUrl": "https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/51879571992",
+    "sha": "afaf485e74544fdd586631e107d8e4c7404b431b",
+    "sources": {
+      "Hijala": {
+        "status": "fail"
+      },
+      "Kagane": {
+        "status": "fail"
+      },
+      "MangaStash": {
+        "status": "fail"
+      },
+      "MangaSushi": {
+        "status": "pass"
+      },
+      "ManhwaNex": {
+        "status": "fail"
+      },
+      "Marumaru": {
+        "status": "fail"
+      },
+      "Noveli": {
+        "status": "pass"
+      },
+      "VortexScans": {
+        "status": "fail"
+      }
+    }
+  },
+  {
     "checkedAt": "2026-12-25T21:38:10.897Z",
     "runUrl": "https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/51851644180",
     "sha": "c6c205205a54c371e048da4efb96b9cbc707a33b",
@@ -685,37 +716,6 @@
     "checkedAt": "2026-12-20T08:48:36.580Z",
     "runUrl": "https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/50603484196",
     "sha": "81c73c3a0eea5ef877ed7297234eda4460f84abf",
-    "sources": {
-      "Hijala": {
-        "status": "fail"
-      },
-      "Kagane": {
-        "status": "fail"
-      },
-      "MangaStash": {
-        "status": "fail"
-      },
-      "MangaSushi": {
-        "status": "pass"
-      },
-      "ManhwaNex": {
-        "status": "fail"
-      },
-      "Marumaru": {
-        "status": "fail"
-      },
-      "Noveli": {
-        "status": "pass"
-      },
-      "VortexScans": {
-        "status": "fail"
-      }
-    }
-  },
-  {
-    "checkedAt": "2026-12-20T02:27:40.048Z",
-    "runUrl": "https://github.com/LucifersCircle/pirate.vodka-extensions/actions/runs/50570119967",
-    "sha": "cc29b57693df9ce43e03fbb19bcb9618476e7c1a",
     "sources": {
       "Hijala": {
         "status": "fail"
