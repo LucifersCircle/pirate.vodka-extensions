@@ -4,7 +4,7 @@
 import { ContentRating, SourceIntents, type ExtensionInfo } from "@paperback/types";
 export default {
   name: "Marumaru",
-  version: "0.0.1-alpha.5",
+  version: "0.0.1-alpha.6",
   icon: "icon.png",
   language: "ko",
   description: "Extension that pulls content from marumaru123.com.",

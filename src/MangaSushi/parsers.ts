@@ -168,6 +168,7 @@ export function parseChapters(body: string): ParsedChapter[] {
       chapterId,
       title: number ? title : label,
       chapNum: Number(number ?? 0),
+      volume: 0,
       langCode: "en",
       publishDate: parseDate($(".chapter-release-date", element).text().trim()),
       sortingIndex: elements.length - index,

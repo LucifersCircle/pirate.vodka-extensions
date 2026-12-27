@@ -124,6 +124,7 @@ export function parseChapters(body: string): ParsedChapterList {
       .map((chapter) => ({
         chapterId: chapter.slug,
         chapNum: chapter.number,
+        volume: 0,
         langCode: "en",
         // Some titles repeat the chapter number, which the app already shows
         title: chapter.title

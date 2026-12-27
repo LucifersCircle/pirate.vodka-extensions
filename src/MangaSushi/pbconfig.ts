@@ -6,7 +6,7 @@ import { ContentRating, SourceIntents, type ExtensionInfo } from "@paperback/typ
 export default {
   name: "Mangasushi",
   description: "Extension that pulls content from mangasushi.org.",
-  version: "0.0.1-alpha.13",
+  version: "0.0.1-alpha.14",
   icon: "icon.png",
   language: "en",
   contentRating: ContentRating.EVERYONE,

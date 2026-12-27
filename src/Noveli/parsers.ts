@@ -131,6 +131,7 @@ export function parseChapters(body: string): ParsedChapter[] {
     return {
       chapterId: String(chapter.id),
       chapNum: chapter.chapter_number,
+      volume: 0,
       title: Number(title.replace(/^chapter /i, "")) === chapter.chapter_number ? undefined : title,
       langCode: "en",
       sortingIndex: index,

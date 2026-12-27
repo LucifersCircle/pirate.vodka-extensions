@@ -6,7 +6,7 @@ import { ContentRating, SourceIntents, type ExtensionInfo } from "@paperback/typ
 export default {
   name: "VortexScans",
   description: "Extension that pulls content from vortexscans.org.",
-  version: "0.0.1-alpha.18",
+  version: "0.0.1-alpha.19",
   icon: "icon.png",
   language: "en",
   contentRating: ContentRating.EVERYONE,

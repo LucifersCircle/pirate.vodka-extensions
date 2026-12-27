@@ -76,6 +76,7 @@ export function parseChapters(body: string): ParsedChapter[] {
       return {
         chapterId: String(episode.id),
         chapNum: episode.number,
+        volume: 0,
         title: episode.title,
         langCode: "ko",
         publishDate: new Date(episode.published_at),
