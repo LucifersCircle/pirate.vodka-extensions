@@ -10,11 +10,9 @@ Add the repository from [read.pirate.vodka](https://read.pirate.vodka), then ins
 
 | Extension                      | Website                                    | Language |
 | ------------------------------ | ------------------------------------------ | -------- |
-| [Hijala](src/Hijala)           | [en-hijala.com](https://en-hijala.com)     | English  |
 | [Kagane](src/Kagane)           | [kagane.moe](https://kagane.moe)           | English  |
 | [MangaStash](src/MangaStash)   | [mangastash.org](https://mangastash.org)   | English  |
 | [Mangasushi](src/MangaSushi)   | [mangasushi.org](https://mangasushi.org)   | English  |
-| [ManhwaNex](src/ManhwaNex)     | [manhwanex.com](https://manhwanex.com)     | English  |
 | [Marumaru](src/Marumaru)       | Korean manga                               | Korean   |
 | [Noveli](src/Noveli)           | [noveli.to](https://noveli.to)             | English  |
 | [VortexScans](src/VortexScans) | [vortexscans.org](https://vortexscans.org) | English  |
