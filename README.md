@@ -10,7 +10,6 @@ Add the repository from [read.pirate.vodka](https://read.pirate.vodka), then ins
 
 | Extension                      | Website                                    | Language |
 | ------------------------------ | ------------------------------------------ | -------- |
-| [Kagane](src/Kagane)           | [kagane.moe](https://kagane.moe)           | English  |
 | [MangaStash](src/MangaStash)   | [mangastash.org](https://mangastash.org)   | English  |
 | [Mangasushi](src/MangaSushi)   | [mangasushi.org](https://mangasushi.org)   | English  |
 | [Marumaru](src/Marumaru)       | [marumaru123.com](https://marumaru123.com) | Korean   |
