@@ -5,6 +5,9 @@ import type { Chapter, ContentRating, SortingOption, Tag } from "@paperback/type
 
 export const DOMAIN = "https://mangastash.org";
 
+// Contains until when the website serves pages, in seconds since the epoch
+export const IMAGE_EXPIRY_COOKIE = "mr_iexp";
+
 export const SORTING_OPTIONS: SortingOption[] = [
   { id: "latest", label: "Latest Update" },
   { id: "popular-month", label: "Popular This Month" },

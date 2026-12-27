@@ -6,10 +6,12 @@ import {
   type AdvancedSearchForm,
   type Chapter,
   type ChapterDetails,
+  type Cookie,
   type DiscoverSection,
   type DiscoverSectionItem,
   type ExtensionImpl,
   type PagedResults,
+  type Request,
   type SearchQuery,
   type SearchResultItem,
   type SortingOption,
@@ -18,7 +20,13 @@ import {
 
 import { SearchForm } from "./forms";
 import { DOMAIN, SORTING_OPTIONS, type PageMetadata, type SearchMetadata } from "./models";
-import { mainInterceptor, mainRateLimiter, makeRequest } from "./network";
+import {
+  cookieStorage,
+  mainInterceptor,
+  mainRateLimiter,
+  makeRequest,
+  requireImageAccess,
+} from "./network";
 import {
   parseChapterPages,
   parseChapters,
@@ -31,7 +39,12 @@ import type pbconfig from "./pbconfig";
 export class MangaStashExtension implements ExtensionImpl<typeof pbconfig> {
   async initialise(): Promise<void> {
     mainRateLimiter.registerInterceptor();
+    cookieStorage.registerInterceptor();
     mainInterceptor.registerInterceptor();
+  }
+
+  async cloudflareBypassCompleted(_request: Request, cookies: Cookie[]): Promise<void> {
+    for (const cookie of cookies) cookieStorage.setCookie(cookie);
   }
 
   async getDiscoverSections(): Promise<DiscoverSection[]> {
@@ -106,7 +119,9 @@ export class MangaStashExtension implements ExtensionImpl<typeof pbconfig> {
 
   async getChapterDetails(chapter: Chapter): Promise<ChapterDetails> {
     // The chapter ID includes the manga ID, such as "one-piece-240tqg/chapter-1"
-    const body = await makeRequest({ url: `${DOMAIN}/${chapter.chapterId}`, method: "GET" });
+    const url = `${DOMAIN}/${chapter.chapterId}`;
+    await requireImageAccess(url);
+    const body = await makeRequest({ url, method: "GET" });
 
     return {
       id: chapter.chapterId,
