@@ -1,32 +1,62 @@
-name: Test
+# SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+#
+# SPDX-License-Identifier: CC0-1.0
+
+name: Run Tests
 
 on:
+  workflow_run:
+    workflows:
+      - Bundle and Deploy
+    types:
+      - completed
+  schedule:
+    - cron: "0 * * * *"
   pull_request:
-  workflow_dispatch:
-  push:
-    branches:
-      - "0.9/stable"
-    paths-ignore:
-      - "README.md"
-      - "reports/**"
+
+permissions:
+  contents: read
 
 concurrency:
-  group: ${{ github.ref }}-${{ github.workflow }}
+  group: test-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    name: Test
+    name: Run Tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - name: Run Flaresolverr
+        run: |
+          docker run -d \
+            --name=flaresolverr \
+            -p 127.0.0.1:8191:8191 \
+            ghcr.io/flaresolverr/flaresolverr:latest
       - name: Setup Node.js Environment
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
       - name: Install Dependencies
         run: npm ci
       - name: Run Tests
-        run: npm test
+        env:
+          IGNORE_ERRORS: ${{ github.event_name == 'schedule' && '--ignoreErrors' || '' }}
+        run: |
+          # Pull requests only test bumped extensions, unless BASE_VERSION was bumped
+          if [ "$GITHUB_EVENT_NAME" != pull_request ] || git diff HEAD^ -- src/generic | grep -q '^+.*BASE_VERSION ='; then
+            npm test -- --flaresolverr http://127.0.0.1:8191/v1 $IGNORE_ERRORS
+          else
+            git diff --name-only --diff-filter=d -G 'version|export default' HEAD^ -- 'src/*/pbconfig.ts' |
+              cut -d/ -f2 | xargs -I{} npm test -- {} --flaresolverr http://127.0.0.1:8191/v1
+          fi
+      - name: Upload Test Results
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: tests.json
+          path: bundles/tests.json

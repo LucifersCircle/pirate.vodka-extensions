@@ -1,1 +1,5 @@
-npm test
+# SPDX-FileCopyrightText: 2026 The Inkdex maintainers
+#
+# SPDX-License-Identifier: CC0-1.0
+
+npm run conformance
