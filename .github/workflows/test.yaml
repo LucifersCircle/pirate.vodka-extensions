@@ -10,8 +10,6 @@ on:
       - Bundle and Deploy
     types:
       - completed
-  schedule:
-    - cron: "0 * * * *"
   pull_request:
 
 permissions:
@@ -44,12 +42,10 @@ jobs:
       - name: Install Dependencies
         run: npm ci
       - name: Run Tests
-        env:
-          IGNORE_ERRORS: ${{ github.event_name == 'schedule' && '--ignoreErrors' || '' }}
         run: |
           # Pull requests only test bumped extensions, unless BASE_VERSION was bumped
           if [ "$GITHUB_EVENT_NAME" != pull_request ] || git diff HEAD^ -- src/generic | grep -q '^+.*BASE_VERSION ='; then
-            npm test -- --flaresolverr http://127.0.0.1:8191/v1 $IGNORE_ERRORS
+            npm test -- --flaresolverr http://127.0.0.1:8191/v1
           else
             git diff --name-only --diff-filter=d -G 'version|export default' HEAD^ -- 'src/*/pbconfig.ts' |
               cut -d/ -f2 | xargs -I{} npm test -- {} --flaresolverr http://127.0.0.1:8191/v1
