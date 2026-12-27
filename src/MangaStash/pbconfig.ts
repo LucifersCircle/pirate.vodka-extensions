@@ -2,19 +2,18 @@
 /* Copyright © 2026 Lucifers Circle */
 
 import { ContentRating, SourceIntents, type ExtensionInfo } from "@paperback/types";
+
 export default {
-  name: "MangaStash",
-  version: "0.0.1-alpha.9",
+  name: "Mangastash",
+  version: "0.0.1-alpha.10",
   icon: "icon.png",
   language: "en",
-  description:
-    "Native MangaStash catalog, search and reader. Unclassified and Suggestive titles use Mature compatibility; optional explicitly-Safe-only exclusion is off by default. Bulk chapter dates are unavailable.",
-  contentRating: ContentRating.ADULT,
+  description: "Extension that pulls content from mangastash.org.",
+  contentRating: ContentRating.EVERYONE,
   capabilities: [
     SourceIntents.CHAPTER_PROVIDING,
     SourceIntents.DISCOVER_SECTION_PROVIDING,
     SourceIntents.SEARCH_RESULT_PROVIDING,
-    SourceIntents.SETTINGS_FORM_PROVIDING,
   ],
   badges: [],
   developers: [
