@@ -5,17 +5,15 @@ import { ContentRating, SourceIntents, type ExtensionInfo } from "@paperback/typ
 
 export default {
   name: "Mangasushi",
-  description:
-    "Native Mangasushi catalog, search and reader. NSFW exclusion is on by default; unclassified titles are hidden.",
-  version: "0.0.1-alpha.12",
+  description: "Extension that pulls content from mangasushi.org.",
+  version: "0.0.1-alpha.13",
   icon: "icon.png",
   language: "en",
-  contentRating: ContentRating.ADULT,
+  contentRating: ContentRating.EVERYONE,
   capabilities: [
     SourceIntents.CHAPTER_PROVIDING,
     SourceIntents.DISCOVER_SECTION_PROVIDING,
     SourceIntents.SEARCH_RESULT_PROVIDING,
-    SourceIntents.SETTINGS_FORM_PROVIDING,
     SourceIntents.CLOUDFLARE_BYPASS_PROVIDING,
   ],
   badges: [],
