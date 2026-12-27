@@ -2,14 +2,14 @@
 /* Copyright © 2026 Lucifers Circle */
 
 import { ContentRating, SourceIntents, type ExtensionInfo } from "@paperback/types";
+
 export default {
   name: "Noveli",
-  version: "0.0.1-alpha.4",
+  description: "Extension that pulls content from noveli.to.",
+  version: "0.0.1-alpha.5",
   icon: "icon.png",
   language: "en",
-  description:
-    "English web novels from Noveli, with search, curated lists and a text reader. Unclassified titles use Mature compatibility; source Adult warnings and Paperback’s filters are respected. Chapter publication dates are unavailable. Cover access may require reloading a title after restarting the source.",
-  contentRating: ContentRating.ADULT,
+  contentRating: ContentRating.MATURE,
   capabilities: [
     SourceIntents.CLOUDFLARE_BYPASS_PROVIDING,
     SourceIntents.CHAPTER_PROVIDING,

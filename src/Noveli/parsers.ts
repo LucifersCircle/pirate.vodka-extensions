@@ -1,310 +1,157 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Copyright © 2026 Lucifers Circle */
 
+import { ContentRating, type MangaInfo, type Tag } from "@paperback/types";
+import * as cheerio from "cheerio";
+
 import {
-  type Chapter,
-  type ChapterDetails,
-  type SearchResultItem,
-  type SourceManga,
-} from "@paperback/types";
-import {
-  BASE_URL,
-  PAGE_SIZE,
-  assertPublic,
-  envelope,
-  nativeRating,
-  numericId,
-  record,
-  text,
-  words,
-  type Rating,
+  DOMAIN,
+  type ChapterResponse,
+  type ChaptersResponse,
+  type NovelData,
+  type NovelListResponse,
+  type NovelResponse,
+  type ParsedChapter,
+  type ParsedNovel,
+  type ParsedNovelList,
+  type RankingsResponse,
+  type TagsResponse,
 } from "./models";
-import { chapterListURL, coverURL, labelId } from "./urls";
-import { classify } from "./policy";
-export type Card = SearchResultItem & { sourceRating: Rating };
-type Endpoint = { id: string; number: number };
-type InventoryEvidence = { count?: number; first?: Endpoint; latest?: Endpoint };
-export type Detail = {
-  source: SourceManga;
-  slug: string;
-  rating: Rating;
-  inventory: InventoryEvidence;
-};
-export const parseCard = (raw: unknown): Card => {
-  const row = record(raw);
-  assertPublic(row);
-  const labels = [...words(row.genres, true), ...words(row.tags, true)];
-  const rating = classify(labels);
-  let imageUrl: string;
-  try {
-    imageUrl = coverURL(row.cover_image);
-  } catch (error) {
-    if (typeof row.cover_image !== "string") throw error;
-    // Match the site's placeholder for unsupported artwork without granting its URL access.
-    imageUrl = `${BASE_URL}/uploads/covers/default.jpg`;
-  }
+
+export function parseNovelList(body: string): ParsedNovelList {
+  const { data, pagination } = JSON.parse(body) as NovelListResponse;
+  if (!data) throw new Error("No novels found in the list response");
+
   return {
-    mangaId: numericId(row.id),
-    title: text(row.title),
-    imageUrl,
-    contentRating: nativeRating(rating),
-    sourceRating: rating,
-    ...(typeof row.author === "string" && row.author.trim() ? { subtitle: row.author } : {}),
+    items: data.map(parseNovelItem),
+    hasNextPage: pagination.page * pagination.limit < pagination.total,
   };
-};
-export const parseCards = (raw: unknown): Card[] => {
-  if (!Array.isArray(raw)) throw new Error("Invalid Noveli catalog.");
-  const cards = Array.from(raw, parseCard);
-  if (new Set(cards.map((card) => card.mangaId)).size !== cards.length)
-    throw new Error("Noveli returned duplicate novel identities.");
-  return cards;
-};
-export const parseCatalog = (raw: unknown, page: number): { items: Card[]; more: boolean } => {
-  const response = envelope(raw),
-    pagination = record(response.pagination),
-    items = parseCards(response.data);
-  const total = pagination.total;
-  if (
-    pagination.page !== page ||
-    pagination.limit !== PAGE_SIZE ||
-    typeof total !== "number" ||
-    !Number.isSafeInteger(total) ||
-    total < 0 ||
-    items.length > PAGE_SIZE ||
-    items.length !== Math.min(PAGE_SIZE, Math.max(0, total - (page - 1) * PAGE_SIZE)) ||
-    (page > 1 && total <= (page - 1) * PAGE_SIZE)
-  )
-    throw new Error("Invalid Noveli pagination response.");
-  return { items, more: page * PAGE_SIZE < total };
-};
-export const parseRankings = (raw: unknown): Record<string, Card[]> => {
-  const source = record(envelope(raw).rankings),
-    result: Record<string, Card[]> = {};
-  for (const key of [
-    "translatedRanking",
-    "trendingRanking",
-    "recentlyUpdated",
-    "topRated",
-    "completedRanking",
-  ])
-    result[key] = parseCards(source[key]);
-  return result;
-};
-export const parseTaxonomy = (raw: unknown): string[] => words(envelope(raw).tags);
-const synopsis = (value: unknown): string => {
-  const raw = text(value ?? "", true);
-  // Metadata is plain text in Paperback. Drop executable markup rather than rendering it.
-  return Application.decodeHTMLEntities(
-    raw
-      .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<\/p\s*>/gi, "\n\n")
-      .replace(/<[^>]*>/g, ""),
-  ).trim();
-};
-const optionalText = (value: unknown): string | undefined => {
-  if (value === undefined || value === null) return undefined;
-  const source = text(value, true);
-  return source.trim() ? source : undefined;
-};
-const inventoryEvidence = (row: Record<string, unknown>, id: string): InventoryEvidence => {
-  const count = row.chapter_count;
-  if (
-    count !== undefined &&
-    (typeof count !== "number" || !Number.isSafeInteger(count) || count < 0)
-  )
-    throw new Error("Invalid Noveli chapter count.");
-  const endpoint = (value: unknown): Endpoint | undefined => {
-    if (value === undefined || value === null) return undefined;
-    const data = record(value);
-    assertPublic(data);
-    if (
-      typeof data.chapter_number !== "number" ||
-      !Number.isFinite(data.chapter_number) ||
-      data.chapter_number < 0 ||
-      (data.novel_id !== undefined && numericId(data.novel_id) !== id)
-    )
-      throw new Error("Invalid Noveli inventory endpoint.");
-    return { id: numericId(data.id), number: data.chapter_number };
+}
+
+export function parseRankings(body: string): Record<string, ParsedNovel[]> {
+  const { rankings } = JSON.parse(body) as RankingsResponse;
+  if (!rankings) throw new Error("No rankings found in the rankings response");
+
+  return Object.fromEntries(
+    Object.entries(rankings).map(([id, novels]) => [id, novels.map(parseNovelItem)]),
+  );
+}
+
+function parseNovelItem(novel: NovelData): ParsedNovel {
+  if (!novel.id || !novel.title) throw new Error("Novel without an ID or title in the list");
+
+  return {
+    mangaId: String(novel.id),
+    title: novel.title.trim(),
+    subtitle: novel.author,
+    imageUrl: parseCoverUrl(novel.cover_image),
+    contentRating: parseContentRating(novel),
   };
-  const first = endpoint(row.firstChapter),
-    latest = endpoint(row.latestChapter);
-  if (count === 0 && (first || latest))
-    throw new Error("Inconsistent Noveli empty inventory metadata.");
-  return { count: count as number | undefined, first, latest };
-};
-export const parseDetail = (raw: unknown, id: string): Detail => {
-  const row = record(envelope(raw).data),
-    card = parseCard(row);
-  if (card.mangaId !== id) throw new Error("Noveli returned a different novel identity.");
-  const slug = text(row.slug);
-  chapterListURL(slug);
-  let aliases: unknown = row.associated_names ?? [];
-  if (typeof aliases === "string") {
-    try {
-      aliases = JSON.parse(aliases) as unknown;
-    } catch {
-      throw new Error("Invalid Noveli alternate titles.");
+}
+
+export function parseTags(body: string): Tag[] {
+  const { tags } = JSON.parse(body) as TagsResponse;
+  if (!tags) throw new Error("No tags found in the tags response");
+
+  return tags.map(parseTag);
+}
+
+// The app doesn't accept spaces, quotes, or Unicode in tag IDs
+function parseTag(title: string): Tag {
+  const id = encodeURIComponent(title).replace(
+    /[!'*~]/g,
+    (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+
+  return { id, title };
+}
+
+// Some covers are full URLs, while the app needs all of them to be
+function parseCoverUrl(cover: string | undefined): string {
+  if (!cover) return "";
+
+  return cover.startsWith("/") ? `${DOMAIN}${cover}` : cover;
+}
+
+// The website only labels its content through genres and tags, such as "Fantasy Smut Adult"
+function parseContentRating(novel: NovelData): ContentRating | undefined {
+  const labels = [...(novel.genres ?? []), ...(novel.tags ?? [])];
+  if (labels.some((label) => /\b(adult|smut|erotica|explicit|r-18)\b/i.test(label))) {
+    return ContentRating.ADULT;
+  }
+
+  return labels.some((label) => /^(mature|ecchi)$/i.test(label)) ? ContentRating.MATURE : undefined;
+}
+
+export function parseMangaDetails(body: string): MangaInfo {
+  const { data: novel } = JSON.parse(body) as NovelResponse;
+  if (!novel?.title) throw new Error("No title found in the novel response");
+
+  const $ = cheerio.load(novel.description ?? "");
+  $("script, style").remove();
+  $("br").replaceWith("\n");
+  $("p").append("\n\n");
+
+  const genres = novel.genres ?? [];
+  const tags = (novel.tags ?? []).filter((tag) => !genres.includes(tag));
+
+  const additionalInfo: Record<string, string> = {};
+  if (novel.type) additionalInfo["Type"] = novel.type;
+  if (novel.original_language) additionalInfo["Original language"] = novel.original_language;
+
+  return {
+    primaryTitle: novel.title.trim(),
+    secondaryTitles: (novel.associated_names ?? []).filter((name) => name !== novel.title),
+    thumbnailUrl: parseCoverUrl(novel.cover_image),
+    synopsis: $.root().text().trim(),
+    contentRating: parseContentRating(novel) ?? ContentRating.MATURE,
+    contentType: "novel",
+    author: novel.author,
+    status: novel.status,
+    rating: novel.rating ? novel.rating / 5 : undefined,
+    tagGroups: [
+      { id: "genres", title: "Genres", tags: genres.map(parseTag) },
+      { id: "tags", title: "Tags", tags: tags.map(parseTag) },
+    ],
+    additionalInfo,
+    shareUrl: `${DOMAIN}/novel/${novel.slug}`,
+  };
+}
+
+export function parseChapters(body: string): ParsedChapter[] {
+  const { chapters } = JSON.parse(body) as ChaptersResponse;
+  if (!chapters) throw new Error("No chapters found in the chapters response");
+
+  return chapters.map((chapter, index) => {
+    if (!chapter.id || typeof chapter.chapter_number !== "number") {
+      throw new Error("Chapter without an ID or number in the chapters response");
     }
-  }
-  const genres = words(row.genres, true),
-    tags = words(row.tags, true).filter((label) => !genres.includes(label));
-  const rating =
-    typeof row.rating === "number" &&
-    Number.isFinite(row.rating) &&
-    row.rating >= 0 &&
-    row.rating <= 5
-      ? row.rating / 5
-      : undefined;
-  const author = optionalText(row.author),
-    status = optionalText(row.status);
-  const info: Record<string, string> = { "Reading language": "English" };
-  for (const [key, label] of [
-    ["type", "Type"],
-    ["original_language", "Original language"],
-  ]) {
-    const value = optionalText(row[key]);
-    if (value !== undefined) info[label] = value;
-  }
-  return {
-    slug,
-    rating: card.sourceRating,
-    inventory: inventoryEvidence(row, id),
-    source: {
-      mangaId: id,
-      mangaInfo: {
-        primaryTitle: card.title,
-        secondaryTitles: words(aliases).filter((alias) => alias !== card.title),
-        thumbnailUrl: card.imageUrl,
-        synopsis: synopsis(row.description),
-        contentRating: nativeRating(card.sourceRating),
-        contentType: "novel",
-        ...(author !== undefined ? { author } : {}),
-        ...(status !== undefined ? { status } : {}),
-        ...(rating !== undefined ? { rating } : {}),
-        tagGroups: [
-          {
-            id: "genres",
-            title: "Genres",
-            tags: genres.map((label) => ({ id: labelId(label), title: label })),
-          },
-          {
-            id: "tags",
-            title: "Tags",
-            tags: tags.map((label) => ({ id: labelId(label), title: label })),
-          },
-        ],
-        additionalInfo: info,
-        shareUrl: `${BASE_URL}/novel/${slug}`,
-      },
-    },
-  };
-};
-export const parseChapters = (
-  raw: unknown,
-  source: SourceManga,
-  expected?: InventoryEvidence,
-): Chapter[] => {
-  const rows = envelope(raw).chapters;
-  if (!Array.isArray(rows)) throw new Error("Invalid Noveli chapter inventory.");
-  if (expected?.count !== undefined && rows.length !== expected.count)
-    throw new Error("Noveli returned an incomplete or inconsistent chapter inventory.");
-  const ids = new Set<string>();
-  const chapters = Array.from(rows, (rawRow, index) => {
-    const row = record(rawRow);
-    assertPublic(row);
-    const chapterId = numericId(row.id);
-    if (
-      numericId(row.novel_id) !== source.mangaId ||
-      ids.has(chapterId) ||
-      typeof row.chapter_number !== "number" ||
-      !Number.isFinite(row.chapter_number) ||
-      row.chapter_number < 0
-    )
-      throw new Error("Invalid Noveli chapter ownership or identity.");
-    ids.add(chapterId);
-    const sourceTitle = text(row.title);
-    const bareNumber = /^chapter\s+([0-9]+(?:\.[0-9]+)?)\s*$/i.exec(sourceTitle.trim());
+
+    const title = chapter.title.trim();
     return {
-      chapterId,
-      sourceManga: source,
-      ...(bareNumber && Number(bareNumber[1]) === row.chapter_number ? {} : { title: sourceTitle }),
-      chapNum: row.chapter_number,
+      chapterId: String(chapter.id),
+      chapNum: chapter.chapter_number,
+      title: Number(title.replace(/^chapter /i, "")) === chapter.chapter_number ? undefined : title,
       langCode: "en",
-      volume: 0,
       sortingIndex: index,
     };
   });
-  for (const [endpoint, chapter] of [
-    [expected?.first, chapters[0]],
-    [expected?.latest, chapters.at(-1)],
-  ] as const) {
-    if (
-      endpoint &&
-      (!chapter || endpoint.id !== chapter.chapterId || endpoint.number !== chapter.chapNum)
-    )
-      throw new Error("Noveli chapter inventory endpoints do not match the novel details.");
-  }
-  return chapters;
-};
-export const escapeXHTML = (value: string): string => {
-  // XML cannot represent control characters or unpaired surrogates. Refuse malformed
-  // text instead of silently removing source characters, watermarks or credits.
-  for (const character of value) {
-    const code = character.codePointAt(0)!;
-    if (
-      (code < 32 && code !== 9 && code !== 10 && code !== 13) ||
-      code === 65534 ||
-      code === 65535 ||
-      (code >= 55296 && code <= 57343)
-    )
-      throw new Error("Noveli returned text that cannot be represented as XHTML.");
-  }
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-};
-export const parseReader = (raw: unknown, chapter: Chapter, slug: string): ChapterDetails => {
-  const response = envelope(raw),
-    row = record(response.chapter),
-    novel = record(response.novel);
-  assertPublic(row);
-  assertPublic(novel);
-  if (
-    numericId(row.id) !== chapter.chapterId ||
-    numericId(row.novel_id) !== chapter.sourceManga.mangaId ||
-    numericId(novel.id) !== chapter.sourceManga.mangaId ||
-    novel.slug !== slug ||
-    row.chapter_number !== chapter.chapNum
-  )
-    throw new Error("Noveli returned a different chapter or novel identity.");
-  if (!Array.isArray(row.paragraphs) || !row.paragraphs.length)
-    throw new Error("Noveli returned no verified paragraph text; no alternate reader is used.");
-  const ids = new Set<string>();
-  let visible = 0;
-  const paragraphs = Array.from(row.paragraphs, (rawParagraph) => {
-    const paragraph = record(rawParagraph),
-      id = text(paragraph.id),
-      body = text(paragraph.text, true);
-    if (
-      ids.has(id) ||
-      (paragraph.isHoneypot !== undefined && typeof paragraph.isHoneypot !== "boolean")
-    )
-      throw new Error("Invalid Noveli paragraph identity or visibility.");
-    ids.add(id);
-    const hidden = paragraph.isHoneypot === true;
-    if (!hidden && body.trim()) visible++;
-    const attributes = hidden ? ' hidden="hidden" aria-hidden="true" style="display:none"' : "";
-    return `<p id="${escapeXHTML(id)}"${attributes}>${escapeXHTML(body).replace(/\r\n|\r|\n/g, "<br />")}</p>`;
+}
+
+export function parseChapterHtml(body: string): string {
+  const { chapter } = JSON.parse(body) as ChapterResponse;
+  if (!chapter?.paragraphs?.length) throw new Error("No text found in the chapter response");
+
+  const paragraphs = chapter.paragraphs.map(({ text, isHoneypot }) => {
+    const content = text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\r?\n/g, "<br />");
+
+    // The website hides these paragraphs from readers as well
+    return isHoneypot ? `<p style="display:none">${content}</p>` : `<p>${content}</p>`;
   });
-  if (!visible) throw new Error("Noveli returned no visible prose.");
-  return {
-    id: chapter.chapterId,
-    mangaId: chapter.sourceManga.mangaId,
-    type: "html",
-    html: `<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta charset="utf-8" /><title>${escapeXHTML(text(row.title))}</title></head><body>${paragraphs.join("\n")}</body></html>`,
-  };
-};
+
+  return `<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta charset="utf-8" /><title></title></head><body>${paragraphs.join("\n")}</body></html>`;
+}
