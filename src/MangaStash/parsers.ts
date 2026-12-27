@@ -43,10 +43,15 @@ function parseTitles($: cheerio.CheerioAPI, selector: string): ParsedTitle[] {
       return {
         mangaId,
         title,
-        imageUrl: $("img", element).attr("src") ?? "",
+        imageUrl: parseCover($("img", element)),
         contentRating: parseContentRating($, $(".badge", element)),
       };
     });
+}
+
+// The website doesn't update the thumbnail when a cover changes, so some still show a chapter page
+function parseCover(image: ReturnType<cheerio.CheerioAPI>): string {
+  return image.attr("src")?.replace("/covers/thumbnails/", "/covers/") ?? "";
 }
 
 // Only the search and details pages show the rating, as a badge next to the status
@@ -73,9 +78,7 @@ export function parseMangaDetails(body: string): MangaInfo {
   return {
     primaryTitle,
     secondaryTitles: romajiTitle ? [romajiTitle] : [],
-    // Mature titles only have the thumbnail
-    thumbnailUrl:
-      $('meta[property="og:image"]').attr("content") ?? $(".series-cover img").attr("src") ?? "",
+    thumbnailUrl: parseCover($(".series-cover img")),
     synopsis: $(".series-description").text().trim(),
     contentRating: parseContentRating($, badges) ?? ContentRating.EVERYONE,
     status: badges.first().text().trim() || undefined,
@@ -124,6 +127,7 @@ export function parseChapters(body: string): ParsedChapter[] {
       return {
         chapterId,
         chapNum,
+        volume: 0,
         langCode: "en",
         title: $(".chapter-title", element).text().trim() || undefined,
         sortingIndex,

@@ -5,7 +5,7 @@ import { ContentRating, SourceIntents, type ExtensionInfo } from "@paperback/typ
 
 export default {
   name: "Mangastash",
-  version: "0.0.1-alpha.10",
+  version: "0.0.1-alpha.11",
   icon: "icon.png",
   language: "en",
   description: "Extension that pulls content from mangastash.org.",
