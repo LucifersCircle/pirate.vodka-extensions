@@ -12,7 +12,6 @@ Add the repository from [read.pirate.vodka](https://read.pirate.vodka), then ins
 | ------------------------------ | ------------------------------------------ | -------- |
 | [MangaStash](src/MangaStash)   | [mangastash.org](https://mangastash.org)   | English  |
 | [Mangasushi](src/MangaSushi)   | [mangasushi.org](https://mangasushi.org)   | English  |
-| [Marumaru](src/Marumaru)       | [marumaru123.com](https://marumaru123.com) | Korean   |
 | [Noveli](src/Noveli)           | [noveli.to](https://noveli.to)             | English  |
 | [VortexScans](src/VortexScans) | [vortexscans.org](https://vortexscans.org) | English  |
 
